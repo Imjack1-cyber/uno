@@ -4,6 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 import uno.de.Uno;
 
@@ -16,7 +17,7 @@ public class UnoDeck {
     static ArrayList<String> wildCards = new ArrayList<String>();
 
     // Initialize the deck ArrayList to hold the cards in the deck
-    static ArrayList<String> deck = new ArrayList<>();
+    public static ArrayList<String> deck = new ArrayList<>();
 
     void createNumberCards() {
         try {
@@ -154,5 +155,15 @@ public class UnoDeck {
         }
 
         logger.debug("ArrayList deck: \n" + deck.toString());
+    }
+
+    public static void shuffleDeck() {
+        try {
+            Collections.shuffle(deck);
+            logger.info("The deck has been shuffled.");
+            logger.debug("Shuffled deck: \n" + deck.toString());
+        } catch (Exception e) {
+            logger.error("An error occurred while shuffling the deck: " + e.getMessage());
+        }
     }
 }
