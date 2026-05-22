@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 import uno.de.Uno;
+import uno.de.model.GameDeck;
+import uno.de.model.Player;
+import uno.de.model.UnoDeck;
 
 public class UnoDeck {
     private static final Logger logger = LogManager.getLogger(UnoDeck.class);
@@ -70,7 +73,7 @@ public class UnoDeck {
             deck.add("wild");
             deck.add("wild_four");
 
-            logger.debug("Added wild cards to the deck: ");
+            logger.debug("Added wild cards to the deck: (" + deck.size() + ") \n" + deck.toString());
         } catch (Exception e) {
             logger.error("An error occurred while creating the wild cards: " + e.getMessage());
         }
@@ -155,15 +158,5 @@ public class UnoDeck {
         }
 
         logger.debug("ArrayList deck: \n" + deck.toString());
-    }
-
-    public static void shuffleDeck() {
-        try {
-            Collections.shuffle(deck);
-            logger.info("The deck has been shuffled.");
-            logger.debug("Shuffled deck: \n" + deck.toString());
-        } catch (Exception e) {
-            logger.error("An error occurred while shuffling the deck: " + e.getMessage());
-        }
     }
 }
