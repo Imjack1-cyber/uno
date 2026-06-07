@@ -4,20 +4,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
-import java.util.Collections;
-
-import uno.de.Uno;
-import uno.de.model.GameDeck;
-import uno.de.model.Player;
-import uno.de.model.UnoDeck;
 
 public class UnoDeck {
     private static final Logger logger = LogManager.getLogger(UnoDeck.class);
 
-    static ArrayList<String> actionCards = new ArrayList<String>();
-    static ArrayList<Integer> numberCards = new ArrayList<Integer>();
-    static ArrayList<String> colorCards = new ArrayList<String>();
-    static ArrayList<String> wildCards = new ArrayList<String>();
+    static ArrayList<String> actionCards = new ArrayList<>();
+    static ArrayList<Integer> numberCards = new ArrayList<>();
+    static ArrayList<String> colorCards = new ArrayList<>();
 
     // Initialize the deck ArrayList to hold the cards in the deck
     public static ArrayList<String> deck = new ArrayList<>();

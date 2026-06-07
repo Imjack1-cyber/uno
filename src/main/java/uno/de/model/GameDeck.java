@@ -6,16 +6,13 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayList;
 import java.util.Collections;
 
-import uno.de.Uno;
-import uno.de.model.UnoDeck; 
-
 public class GameDeck {
 
     private static final Logger logger = LogManager.getLogger(GameDeck.class);
 
-    public static ArrayList<String> gameDeck = new ArrayList<String>();
+    public static ArrayList<String> gameDeck = new ArrayList<>();
 
-    public void drawCard() {
+    public static void drawCard() {
         String drawnCard = UnoDeck.deck.remove(0); // Remove the top card from the deck
         gameDeck.add(drawnCard); // Add the drawn card to the game's deck
         logger.info("Drawn card: " + drawnCard);
@@ -35,7 +32,7 @@ public class GameDeck {
         }
     }
 
-    public void showTopCard() {
+    public static void showTopCard() {
         if (!gameDeck.isEmpty()) {
             String topCard = gameDeck.get(gameDeck.size() - 1); // Get the top card from the game's deck
             logger.info("Top card on the game deck: " + topCard);
@@ -44,14 +41,14 @@ public class GameDeck {
         }
     }
 
-    public String getTopCard() {
+    public static String getTopCard() {
         if (!gameDeck.isEmpty()) {
             String topCard = gameDeck.get(gameDeck.size() - 1); // Get the top card from the game's deck
             logger.info("Top card on the game deck: " + topCard);
             return topCard;
         } else {
             logger.info("The game deck is empty.");
-            return null; 
+            return null;
         }
     }
 }
