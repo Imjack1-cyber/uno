@@ -38,7 +38,7 @@ public class CLIView {
         // Display top card
         System.out.println("\nTop Card on Discard Pile: ");
         if (topCard != null) {
-            displayCard(topCard);
+            displayTopCard(topCard, game.getChosenWildColor());
         } else {
             System.out.println("  [EMPTY]");
         }
@@ -89,10 +89,34 @@ public class CLIView {
     }
 
     /**
+     * Displays the top discard card, including the chosen color for played wild cards.
+     */
+    private static void displayTopCard(Card card, String chosenWildColor) {
+        if (card.isWild() && chosenWildColor != null && !chosenWildColor.isEmpty()) {
+            System.out.println(card.getValue().toUpperCase() + " (color: " + chosenWildColor.toUpperCase() + ")");
+        } else {
+            displayCard(card);
+        }
+    }
+
+    /**
      * Displays a message to the player.
      */
     public static void displayMessage(String message) {
         System.out.println(message);
+    }
+
+    /**
+     * Displays the active chosen color if the top card is a WILD_FOUR.
+     */
+    public static void displayActiveWildFourColor(Game game) {
+        Card topCard = game.getTopCard();
+        String chosenWildColor = game.getChosenWildColor();
+
+        if (topCard != null && topCard.getValue().equals("wild_four") &&
+                chosenWildColor != null && !chosenWildColor.isEmpty()) {
+            System.out.println("Active WILD_FOUR color: " + chosenWildColor.toUpperCase());
+        }
     }
 
     /**

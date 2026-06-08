@@ -20,6 +20,7 @@ import uno.de.model.Player;
 public class GameService {
     private static final Logger logger = LogManager.getLogger(GameService.class);
     private static final Random random = new Random();
+    private static final String[] STANDARD_COLORS = {"red", "green", "blue", "yellow"};
 
     /**
      * Initializes a new Uno game with the given number of players.
@@ -116,18 +117,19 @@ public class GameService {
         
         Card cardToPlay = hand.get(cardIndex);
         Card topCard = game.getTopCard();
+
+        if (cardToPlay.isWild() && !isValidWildColor(chosenColor)) {
+            logger.warn("Wild card played but no valid color chosen");
+            return false;
+        }
         
         // Check if there's a pending draw and player is trying to dodge it with non-draw card
         if (game.getPendingDrawCount() > 0) {
-            boolean isDrawCard = cardToPlay.getValue().equals("draw_two") || 
-                                 cardToPlay.getValue().equals("wild_four");
-            if (!isDrawCard) {
+            if (!isDrawCard(cardToPlay)) {
                 // Player can't play this card - they must draw the pending cards
                 logger.info(currentPlayer.getName() + " cannot dodge draw penalty, must draw " + 
                            game.getPendingDrawCount() + " cards");
-                drawCards(game, currentPlayer, game.getPendingDrawCount());
-                game.clearPendingDraw();
-                game.nextTurn();
+                drawForTurn(game, currentPlayer);
                 return true; // This is a valid outcome - forced draw and skip turn
             }
         }
@@ -145,10 +147,6 @@ public class GameService {
         
         // If a wild card was played, set the chosen color
         if (playedCard.isWild()) {
-            if (chosenColor == null || chosenColor.isEmpty()) {
-                logger.warn("Wild card played but no color chosen");
-                return false;
-            }
             game.setChosenWildColor(chosenColor);
             logger.info(currentPlayer.getName() + " chose color: " + chosenColor);
         } else {
@@ -241,6 +239,29 @@ public class GameService {
     }
 
     /**
+     * Handles a player's draw action for their turn.
+     * Pending draw penalties are drawn in full and cleared; otherwise the player draws one card.
+     *
+     * @param game the Game instance
+     * @param player the player drawing cards
+     * @return the number of cards requested for the draw action
+     */
+    public int drawForTurn(Game game, Player player) {
+        int pendingDrawCount = game.getPendingDrawCount();
+        int cardsToDraw = pendingDrawCount > 0 ? pendingDrawCount : 1;
+
+        drawCards(game, player, cardsToDraw);
+
+        if (pendingDrawCount > 0) {
+            game.clearPendingDraw();
+            logger.info(player.getName() + " drew " + cardsToDraw + " pending draw cards");
+        }
+
+        game.nextTurn();
+        return cardsToDraw;
+    }
+
+    /**
      * Gets the AI player's next move.
      * Selects a random playable card, or draws a card if none available.
      * 
@@ -251,6 +272,16 @@ public class GameService {
     public int getAIMove(Game game, Player player) {
         Card topCard = game.getTopCard();
         List<Card> playableCards = player.getPlayableCards(topCard, game.getChosenWildColor());
+
+        if (game.getPendingDrawCount() > 0) {
+            List<Card> stackableDrawCards = new ArrayList<>();
+            for (Card card : playableCards) {
+                if (isDrawCard(card)) {
+                    stackableDrawCards.add(card);
+                }
+            }
+            playableCards = stackableDrawCards;
+        }
         
         if (playableCards.isEmpty()) {
             return -1; // Signal to draw
@@ -269,15 +300,66 @@ public class GameService {
         return -1;
     }
 
+    private boolean isDrawCard(Card card) {
+        return card.getValue().equals("draw_two") || card.getValue().equals("wild_four");
+    }
+
+    private boolean isValidWildColor(String color) {
+        if (color == null) {
+            return false;
+        }
+
+        for (String standardColor : STANDARD_COLORS) {
+            if (standardColor.equals(color)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Gets the AI's chosen color for a wild card.
-     * Randomly selects one of the standard colors.
+     * Selects the color the AI has most in hand, with random tie-breaking.
      * 
+     * @param player the AI player choosing a color
+     * @return a color (red, green, blue, or yellow)
+     */
+    public String getAIWildCardColor(Player player) {
+        int highestCount = 0;
+        List<String> bestColors = new ArrayList<>();
+
+        for (String color : STANDARD_COLORS) {
+            int count = 0;
+            for (Card card : player.getHand()) {
+                if (color.equals(card.getColor())) {
+                    count++;
+                }
+            }
+
+            if (count > highestCount) {
+                highestCount = count;
+                bestColors.clear();
+                bestColors.add(color);
+            } else if (count == highestCount && count > 0) {
+                bestColors.add(color);
+            }
+        }
+
+        if (bestColors.isEmpty()) {
+            return getAIWildCardColor();
+        }
+
+        return bestColors.get(random.nextInt(bestColors.size()));
+    }
+
+    /**
+     * Gets a random AI wild-card color.
+     *
      * @return a color (red, green, blue, or yellow)
      */
     public String getAIWildCardColor() {
-        String[] colors = {"red", "green", "blue", "yellow"};
-        return colors[random.nextInt(colors.length)];
+        return STANDARD_COLORS[random.nextInt(STANDARD_COLORS.length)];
     }
 
     /**

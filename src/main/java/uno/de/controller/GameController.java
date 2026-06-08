@@ -96,13 +96,10 @@ public class GameController {
                 CLIView.displayBoard(game);
                 continue;
             } else if (input.equals("d")) {
-                // Draw a card
-                gameService.drawCards(game, player, 1);
-                CLIView.displayMessage(player.getName() + " drew a card.");
+                int cardsDrawn = gameService.drawForTurn(game, player);
+                CLIView.displayMessage(player.getName() + " drew " + cardsDrawn + cardCountLabel(cardsDrawn) + ".");
+                CLIView.displayActiveWildFourColor(game);
                 CLIView.displayPlayerHand(player);
-                
-                // After drawing, advance to next turn
-                game.nextTurn();
                 validMove = true;
             } else {
                 // Try to play a card
@@ -143,27 +140,29 @@ public class GameController {
         int moveIndex = gameService.getAIMove(game, player);
         
         if (moveIndex == -1) {
-            // AI draws a card
-            gameService.drawCards(game, player, 1);
-            CLIView.displayTurnMessage(player, "drew a card.");
-            
-            // After drawing, advance to next turn
-            game.nextTurn();
+            int cardsDrawn = gameService.drawForTurn(game, player);
+            CLIView.displayTurnMessage(player, "drew " + cardsDrawn + cardCountLabel(cardsDrawn) + ".");
+            CLIView.displayActiveWildFourColor(game);
         } else {
             // AI plays a card
             String chosenColor = null;
+            Card cardToPlay = null;
             
             // Check if the card to play is a wild card
             if (moveIndex >= 0 && moveIndex < player.getHand().size()) {
-                Card cardToPlay = player.getHand().get(moveIndex);
+                cardToPlay = player.getHand().get(moveIndex);
                 if (cardToPlay.isWild()) {
-                    // AI chooses a random color
-                    chosenColor = gameService.getAIWildCardColor();
+                    chosenColor = gameService.getAIWildCardColor(player);
                 }
             }
             
             if (gameService.playCard(game, moveIndex, chosenColor)) {
-                CLIView.displayTurnMessage(player, "played a card.");
+                if (cardToPlay != null && cardToPlay.isWild()) {
+                    CLIView.displayTurnMessage(player, "played " + cardToPlay.getValue().toUpperCase() +
+                            " and chose " + chosenColor.toUpperCase() + ".");
+                } else {
+                    CLIView.displayTurnMessage(player, "played a card.");
+                }
             }
         }
     }
@@ -195,6 +194,10 @@ public class GameController {
                     CLIView.displayError("Invalid color choice. Please enter 1-4 or a color name.");
             }
         }
+    }
+
+    private String cardCountLabel(int count) {
+        return count == 1 ? " card" : " cards";
     }
 
     /**
