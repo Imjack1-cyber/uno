@@ -1,5 +1,3 @@
-Klar. Hier ist ein fertiger Aufbau für einen ca. 15-minütigen Vortrag über euer UNO-Projekt, so formuliert, dass es wie ein Informatik-Schüler aus Jahrgang 11 klingt.
-
 **Vortrag: UNO-Spiel in Java**
 
 **1. Einstieg, ca. 1 Minute**
